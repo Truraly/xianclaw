@@ -1,0 +1,32 @@
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - prod-1
+      
+jobs:
+  build:
+    runs-on: [deploy,uopve]
+    steps:
+      - name: Checkout code
+        uses: http://10.7.1.22:2233/Truraly/checkout@v4
+      - name: Build & Push Docker image
+        run: |
+          docker build -t localhost:5000/xianclaw:latest .
+          docker push localhost:5000/xianclaw:latest
+  deploy:
+    needs: build
+    runs-on: [deploy,ctx]
+    steps:
+      - name: Checkout code
+        uses: http://10.7.1.22:2233/Truraly/checkout@v4
+        with:
+          repository: Truraly/xianclaw
+          ref: prod-1
+          sparse-checkout: 'compose.yaml'
+      - name: Deploy container
+        run: |
+          docker compose -p xianclaw-server down
+          docker compose pull
+          docker compose -p xianclaw-server up -d

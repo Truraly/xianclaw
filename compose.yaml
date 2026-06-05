@@ -1,0 +1,29 @@
+services:
+  mongodb:
+    image: mongo:8
+    container_name: lobster-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-xianclaw:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=lobster
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  app:
+    image: 10.7.1.22:5000/xianclaw:latest
+    container_name: lobster-server-dev
+    ports:
+      - "10330:3000"
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017/lobster
+    depends_on:
+      mongodb:
+        condition: service_healthy
+volumes:
+  mongodb-xianclaw: {}
